@@ -1,72 +1,93 @@
-# cliCHair Hair Quiz: documento fonte
+# cliCHair "Fatti guidare da clichAIr" (ex Hair Quiz): documento fonte
 
-Memoria tecnica dell'Hair Quiz della homepage di clichair.ch. Va letto prima di ogni modifica al quiz e aggiornato alla fine (versioni, errori risolti, idee aperte).
+Memoria tecnica del blocco guidato della homepage di clichair.ch (fino al 28.11.2026 si chiamava Hair Quiz). Va letto prima di ogni modifica e aggiornato alla fine (versioni, errori risolti, idee aperte).
 
-Aggiornato al 26.09.2026, versione v5 (blocco unico).
+Aggiornato al 28.11.2026, versione v7 (sulla bozza v3 r4.5.0.10, non ancora pubblicata).
+
+## 0. Stato al 28.11.2026 (leggere per primo)
+
+- **Codice in uso sulla bozza:** v7, 34.392 byte, file consegnato `2611281254_clichair-guida-clichair-v7.txt`. Incollato da Francesco alle 12:57 nel tema bozza **v3 r4.5.0.10** (`gid://shopify/OnlineStoreTheme/191284871549`), verificato identico al file (34.391 byte nel template, senza l'a capo finale).
+- **Sul tema MAIN v3 r4.5.0.09** (`190848336253`) c'è ancora la v5 e la sezione QUIZ è **disattivata** (`"disabled": true` su `section_THkzdp`): il quiz è nascosto dalla homepage da settembre 2026. Nella bozza .10 la sezione è attiva: pubblicando la bozza il blocco torna visibile.
+- **Black Week:** dal 27.11 al 30.11.2026 alle 23:30 il sito mostra ai visitatori il tema "v3 r4.5.0.09 (BFCM26)" (`190927241597`) tramite Shopify Rollouts, anche se il ruolo MAIN resta alla .09 (verificato il 28.11 alle 13:10: `Shopify.theme.name` = "v3 r4.5.0.09 (BFCM26)", nessun quiz). Regola di Francesco del 12.11.2026: le bozze si pubblicano solo dopo il periodo BFCM26. Quindi la .10 va pubblicata dal 1.12.2026 (oppure, se la vuole prima, il codice va incollato anche nel tema BFCM26, decisione sua).
+- **La bozza .10 è stata ricreata il 28.11.2026 alle 12:27** (duplicato del live). La vecchia bozza .10 (`190927208829`) è stata cancellata: il lavoro del 23.11.2026 sulla pagina Contattaci (`templates/page.support.json`, commit `de387f9`) stava solo lì ed è andato perso. Testi per rifarlo: `claude/2611232350_clichair-policy-restyle-v1-4-chiusura-sessione.md` §7.
+- **Da fare prima o subito dopo la pubblicazione (Francesco):** un giro completo dal suo iPhone (Safari) con invio della richiesta; 2-3 profili nella chat, uno in tedesco, per leggere le risposte di clichAIr.
+- **Non ancora fatto:** pixel personalizzato per leggere gli eventi in GA4; conferma del supporto Zipchat su `Zipchat.open`; decisione sul lato dell'icona di Zipchat sul telefono.
 
 ## 1. Cosa fa
 
-- Blocco pieghevole in homepage: titolo "HAIR QUIZ", sottotitolo "In 1 minuto prepari il tuo profilo per clichAIr", pulsante a pillola con bordo rosso "INIZIA IL QUIZ" (pulsa leggermente). Il pulsante è solo bordato perché uno tutto rosso competeva con un altro pulsante della home.
-- Aperto mostra un percorso in 3 passi: "Rispondi a 7 domande", "Copia la richiesta nella chat", "clichAIr ti consiglia la routine". Il quiz non dice mai che la routine è pronta: la routine la consiglia clichAIr in chat.
-- 7 domande, poi una schermata finale con: riepilogo a chip, testo introduttivo, box "Come continuare" in 3 passi, due pulsanti ("Copia e apri clichAIr" rosso pieno, "Ricomincia" bordato), link "Mostra il messaggio per clichAIr" con la richiesta completa e "Copia di nuovo".
-- "Copia e apri clichAIr" copia la richiesta negli appunti e clicca l'icona di Zipchat. La chat NON si precompila (vedi sezione 6): il cliente incolla e invia.
-- Lingue: EN, IT, DE, FR (lingua da `request.locale.iso_code`, altrimenti inglese). Anche la richiesta per clichAIr è nella lingua del cliente.
+- Blocco pieghevole in homepage. Chiuso: titolo "FATTI GUIDARE DA CLICHAIR", sottotitolo "Non sai cosa chiedere? 7 tocchi e clichAIr ti consiglia la routine", pulsante bordato rosso "INIZIA". A metà percorso, da chiuso: "RIPRENDI DA DOVE ERI / Domanda 3 di 7 / RIPRENDI".
+- Aperto: percorso in 3 passi ("Rispondi a 7 domande", "Invia la richiesta a clichAIr", "clichAIr ti consiglia la routine"), 7 domande, schermata finale con riepilogo a chip, frase guida, due pulsanti ("CHIEDI A CLICHAIR" rosso pieno, "RICOMINCIA" bordato) e link "Mostra il messaggio per clichAIr".
+- "Chiedi a clichAIr" apre la chat di Zipchat con la richiesta già scritta nel campo del messaggio (non inviata): il cliente controlla e invia. La richiesta viene anche copiata negli appunti come rete di sicurezza.
+- Il blocco non dice mai che la routine è pronta: la consiglia clichAIr in chat.
+- Lingue: EN, IT, DE, FR (da `request.locale.iso_code`, altrimenti inglese). Anche la richiesta è nella lingua del cliente.
+- La parola "quiz" non compare più nei testi per il cliente (controllo nel patch v7). Restano invariati i nomi interni: `cq_state_v3`, classi `cq2`, evento `clichair_hair_quiz`, `source:'hair_quiz'`, blocco "Liquid Quiz", sezione "QUIZ".
 
-## 2. Principio fondamentale: il quiz raccoglie, clichAIr sceglie
+### Titoli (chiave `tit`) e testi nuovi della v7
 
-Deciso da Francesco: il quiz NON nomina prodotti, gamme o marchi e non contiene regole che possono diventare obsolete. Raccoglie e formatta i dati, più istruzioni di metodo (analizza gli INCI del catalogo cliCHair, costruisci una routine di N prodotti). La scelta dei prodotti spetta solo a clichAIr, guidato dal paragrafo HAIR QUIZ BRIEF del suo core prompt (sezione 7).
+| Chiave | IT | EN | DE | FR |
+|---|---|---|---|---|
+| `tit` | Fatti guidare da clichAIr | Let clichAIr guide you | Lassen Sie sich von clichAIr beraten | Laissez-vous guider par clichAIr |
+| `ask2` | Non sai cosa chiedere? 7 tocchi e clichAIr ti consiglia la routine | Not sure what to ask? 7 taps and clichAIr recommends your routine | Nicht sicher, was Sie fragen sollen? 7 Klicks und clichAIr empfiehlt Ihnen Ihre Routine | Vous ne savez pas quoi demander ? 7 clics et clichAIr vous conseille votre routine |
+| `cont` | Riprendi da dove eri | Continue where you left off | Dort weitermachen, wo Sie waren | Reprenez où vous en étiez |
+| `cta` | Inizia | Start | Starten | Commencer |
+
+Regola di Francesco (28.11.2026): titoli, titoli delle domande e pulsanti tutti in maiuscolo, marchio compreso (CLICHAIR). Nelle frasi normali resta "clichAIr".
+
+## 2. Principio fondamentale: il blocco raccoglie, clichAIr sceglie
+
+Deciso da Francesco: il blocco NON nomina prodotti, gamme o marchi e non contiene regole che possono diventare obsolete. Raccoglie e formatta i dati, più istruzioni di metodo. La scelta dei prodotti spetta solo a clichAIr, guidato dal paragrafo HAIR QUIZ BRIEF (sezione 7). Ribadito il 28.11.2026: alla domanda "le domande indirizzano verso prodotti idonei?" ha scelto di lasciare tutto com'è per ora (sezione 14).
 
 ## 3. Dove vive
 
-- Tema Horizon, template `templates/index.json`, blocco Custom Liquid chiamato "Liquid Quiz", impostazione `custom_liquid`. Percorso al 26.09.2026: `sections.section_THkzdp.blocks.group_mjBGHr.blocks.custom_liquid_aUwCDP.settings.custom_liquid`. Gli id dei blocchi possono cambiare: per ritrovarlo cerca il blocco il cui `custom_liquid` contiene `cq2-root`.
-- Temi al 26.09.2026: Horizon 4.2.0.05 (gid://shopify/OnlineStoreTheme/189161374077) è ora MAIN, pubblicato da Francesco con il quiz v5 dentro (verificato: contenuto identico al file consegnato, 34.144 caratteri). Per modifiche future serve un nuovo tema bozza (UNPUBLISHED).
+- Tema Horizon, `templates/index.json`, sezione `section_THkzdp` "QUIZ" (tipo `section`) > gruppo `group_mjBGHr` > blocco Custom Liquid `custom_liquid_aUwCDP` "Liquid Quiz", impostazione `custom_liquid`. Per ritrovarlo: cercare il blocco il cui `custom_liquid` contiene `cq2-root`.
 - Il codice sta dentro il blocco, non in uno snippet: le impostazioni dei template sopravvivono agli aggiornamenti di Horizon, i file aggiunti no.
-- Sfondo: Francesco imposta lo sfondo sulla sezione, non sul blocco. Il quiz usa `--color-foreground` e `--color-background` di Horizon, quindi segue lo schema colori della sezione (testato anche su sfondo scuro).
-- Repository GitHub `fralati/main`, cartella `shopify/`:
-  - `snippets/clichair-hair-quiz.liquid`: il blocco pronto da incollare (compresso).
-  - `src/clichair-hair-quiz.src.liquid`: sorgente leggibile. Si modifica sempre questa.
-  - `src/build.js`: comprime il sorgente nel file da incollare.
+- Il blocco usa `--color-foreground` e `--color-background` di Horizon (oggi #333333 su #ffffff).
+- Repository GitHub `fralati/main`, **branch `claude/clichair-ch-kfhmgz`** (il branch predefinito non contiene la cartella), cartella `shopify/`:
+  - `snippets/clichair-hair-quiz.liquid`: il blocco pronto da incollare (compresso);
+  - `src/clichair-hair-quiz.src.liquid`: sorgente leggibile, si modifica sempre questa;
+  - `src/build.js`: comprime il sorgente (terser + csso);
+  - `src/tests/`: `make_pages7.py`, `t6.js`, `shots7.js` (pagine simulate, batteria di test, screenshot);
+  - `clichair-hair-quiz-reference.md`: copia di questo documento.
 
 ## 4. Limite di dimensione (importante)
 
-Il limite documentato di un'impostazione Liquid è 50 KB, ma l'editor di Shopify ha rifiutato la v5 da 43 KB (43.060 byte) e accettato la v4 da 34,9 KB (34.886 byte). Il limite reale è quindi fra i due, non noto con precisione.
+Il limite documentato di un'impostazione Liquid è 50 KB, ma l'editor ha rifiutato 43.060 byte. Accettati: 34.886 (v4), 34.319 (v5), **34.500 (v6, 28.11.2026)**, 34.392 (v7). Regola: restare sotto 34.500 byte.
 
-Regola: il file da incollare deve restare sotto circa 34.000 byte. La v5 compressa pesa 34.319 byte ed è stata accettata (sotto la v4 per caratteri, byte e JSON).
+Come si resta sotto: CSS con variabili corte (mappa in `build.js`: `ink:i, bg:b, acc:a, line:l, soft:s, muted:m, pn:n, r:r, g:p`) e regole condivise, testi delle opzioni in array nell'ordine di QS, messaggi composti da pezzi, chiavi dei testi accorciate da terser (regex `mangle.properties` in `build.js`: ogni chiave nuova letta come `L.chiave` va aggiunta lì; mai nomi che esistono nel DOM come `open`, `close`). Una variabile CSS nuova non presente nella mappa fa fallire il build (`Error: var <nome>`).
 
-Come si è arrivati a 34 KB senza togliere funzioni: CSS con variabili corte e regole condivise, testi delle opzioni in array nell'ordine di QS (non oggetti con chiavi), messaggi composti da pezzi (es. "Richiesta copiata." + testo), minificazione con terser (anche delle chiavi dei testi) e csso.
-
-Due blocchi Custom Liquid (stile in uno, script nell'altro) funzionano tecnicamente, ma Francesco non si fida di questa soluzione: preferire sempre il blocco unico.
+Blocco unico sempre: Francesco non si fida della divisione in due blocchi.
 
 ## 5. Struttura del codice
 
-- `<style>` con tutte le classi prefissate `cq2`. Variabili sul contenitore `.cq2`.
-- Markup minimo: `#cq2-root` (con `data-lang`), `#cq2-toggle`, `#cq2-body`, `#cq2-path`, `#cq2-stage`. Tutto il resto è generato dallo script.
-- Script autonomo `(function init(){...})()`: se `#cq2-root` non c'è ancora, aspetta DOMContentLoaded.
-- Stato in localStorage, chiave `cq_state_v3` (risposte + `_step`). Non cambiarla senza motivo: chi torna riprende da dove era.
+- `<style>` con classi `cq2`. Markup minimo: `#cq2-root` (con `data-lang`), `#cq2-toggle`, `#cq2-body`, `#cq2-path`, `#cq2-stage`. Il resto lo genera lo script.
+- Stato in localStorage, chiave `cq_state_v3` (risposte, `_step`, `_t`). Scade dopo 30 giorni; uno stato malformato viene scartato; se le risposte salvate non sono più valide si riparte dalla domanda 1.
+- `#cq2-body` ha `inert` quando il blocco è chiuso (i controlli nascosti non si raggiungono con Tab).
 
-### Le 7 domande (chiavi fisse, usate nello stato salvato)
+### Le 7 domande (chiavi fisse)
 
 | # | Chiave | Tipo | Opzioni |
 |---|---|---|---|
-| 1 | tex | una risposta | straight, wavy, curly, coily |
-| 2 | hair | una risposta | fineflat, average, thickfull |
-| 3 | colhist | più risposte, `natural` esclusiva | natural, colored, greycover, lightened, bleached, keratin, perm, heat |
+| 1 | tex | una risposta, avanza da sola | straight, wavy, curly, coily |
+| 2 | hair | una risposta, avanza da sola | fineflat, average, thickfull |
+| 3 | colhist | più risposte; `natural` esclude solo le risposte sul colore (colored, greycover, lightened, bleached) | natural, colored, greycover, lightened, bleached, keratin, perm, heat |
 | 4 | cond | più risposte, `healthy` esclusiva | healthy, dry, frizz, damaged, split, dull |
 | 5 | scalp | più risposte, `normal` esclusiva, oily e dryscalp si escludono | normal, oily, dryscalp, dandruff, sensitive, thin |
-| 6 | goal | massimo 2, smooth e curl si escludono | repair, hydrate, smooth, curl, colorprotect, antiyellow, volume, scalpbal, loss, shine |
-| 7 | budget | una risposta | essential (2 prodotti), complete (3-4), full (5 o più) |
+| 6 | goal | massimo 2 (la terza viene rifiutata con un segnale visivo), smooth e curl si escludono | repair, hydrate, smooth, curl, colorprotect, antiyellow, volume, scalpbal, loss, shine |
+| 7 | budget | una risposta, NON avanza da sola (è l'ultima) | essential (2 prodotti), complete (3-4), full (5 o più) |
 
-Nel sorgente, per ogni lingua: `q` è un array di [titolo, domanda] nell'ordine delle domande; `o` è un array piatto delle 40 etichette nell'ordine di QS; `p.L` sono le 7 etichette della richiesta. Aggiungendo o spostando un'opzione vanno aggiornati QS e gli array `o` in tutte e 4 le lingue.
+Avanzamento automatico: 420 ms dopo il tocco, solo domande 1 e 2, non da tastiera, non con movimento ridotto; blocco di 350 ms contro il doppio tocco.
 
-### La richiesta per clichAIr (esempio IT)
+Testi nel sorgente: per ogni lingua `q` = array [titolo, domanda], `o` = array piatto delle 40 etichette nell'ordine di QS, `p.L` = le 7 etichette della richiesta. Aggiungere o spostare un'opzione richiede di aggiornare QS e gli array in tutte e 4 le lingue.
+
+### La richiesta per clichAIr (IT, v7)
 
 ```
-Ciao clichAIr! Ho appena completato il quiz capelli su cliCHair.ch. Ecco il mio profilo: analizzalo e consigliami la routine giusta per me.
+Ciao clichAIr! Ho risposto alle 7 domande su cliCHair.ch. Ecco il mio profilo: analizzalo e consigliami la routine giusta per me.
 
 IL MIO PROFILO CAPELLI
 - Texture naturale: ...
 - Tipo di capello: ...
-- Colore e trattamenti: ...
+- Colore e trattamenti: ...; ...
 - Stato dei capelli: ...
 - Cute: ...
 
@@ -74,104 +95,106 @@ OBIETTIVO PRINCIPALE: ...
 AMPIEZZA DELLA ROUTINE: Minima (2 prodotti)
 
 COSA TI CHIEDO
-1. Analizza gli INCI dei prodotti del catalogo cliCHair e scegli solo quelli davvero adatti al mio profilo e al mio obiettivo.
-2. Costruisci una routine di esattamente 2 prodotti: scegli prima gli step più importanti ... Se altri prodotti potrebbero aiutare, citali dopo la routine solo come extra facoltativi, senza contarli nella routine.
-3. Dimmi cosa evitare e proponi un'alternativa per lo step principale.
-4. Rispondi in italiano, in modo chiaro e sintetico, con i link ai prodotti.
+1. Analizza gli INCI ... 2. Costruisci una routine di esattamente 2 prodotti ... 3. Dimmi cosa evitare ... 4. Rispondi in italiano ...
 ```
 
-"esattamente 2 prodotti" / "3 o 4 prodotti" / "almeno 5 prodotti" viene da `p.n`. La frase sugli extra facoltativi serve a far rispettare il numero scelto (clichAIr tendeva ad aggiungere prodotti). In francese è "avec [N]" (non "de exactement").
+- L'intestazione "IL MIO PROFILO CAPELLI" / "MY HAIR PROFILE" / "MEIN HAARPROFIL" / "MON PROFIL CAPILLAIRE" non va cambiata: è il segnale che clichAIr riconosce.
+- Più risposte alla stessa domanda sono unite con "; ". Saluto: IT "Ciao clichAIr!", EN "Hi clichAIr!", DE "Guten Tag clichAIr!", FR "Bonjour clichAIr !".
+- Dalla v6 la richiesta in tedesco usa il "Sie" (come i testi dell'interfaccia). Francese e tedesco formali, italiano con il "tu". Niente trattini lunghi, niente "ß".
 
 ## 6. Passaggio alla chat (Zipchat)
 
-- Zipchat è installato come app embed. L'icona: `<img id="bubble-icon" data-zipchat="bubble-icon">`. Selettore usato: `[data-zipchat="bubble-icon"],#bubble-icon` (cerca anche negli shadow root).
-- Il campo del messaggio di Zipchat è in un iframe di app.zipchat.ai (altro dominio): il sito non può scriverci. Non esiste un'API ufficiale nota per precompilare il messaggio. Per questo: copia + apertura chat + istruzioni chiare prima (box "Come continuare"), non un avviso che la chat coprirebbe.
-- Indicazioni per piattaforma: Windows "Ctrl+V", Mac "⌘ Cmd+V", touch "Tieni premuto il campo del messaggio e scegli Incolla".
-- Casi di errore, detti in modo onesto:
-  - copia non riuscita: si apre "Mostra il messaggio", il testo viene selezionato, messaggio con il tasto per copiare e pulsante "Apri clichAIr";
-  - chat non trovata: "La chat non si è aperta da sola: aprila dall'icona di clichAIr in basso sullo schermo."
-- Zipchat è agganciato anche alla barra di ricerca della home (`#clichair-home-search`, blocco ai_gen_block_ff365c3): non riguarda il quiz, ma non va toccato.
+- **Scoperta del 28.11.2026:** il widget di Zipchat su clichair.ch espone `window.Zipchat.open(opzioni)`. `{prefillMessage:testo}` apre la chat e scrive il testo nel campo (non lo invia); `{prefillMessage, submit:true}` o `{searchQuery}` lo inviano; `{open:true}` apre soltanto. Restituisce subito true/false. **Non è nella documentazione pubblica di Zipchat**: va chiesta conferma al supporto; se sparisse, resta il ripiego.
+- Il blocco chiama `Zipchat.open({prefillMessage:txt,source:'hair_quiz'})` e in più copia la richiesta negli appunti. Ripiego se `Zipchat.open` non c'è: copia + clic sull'icona (`[data-zipchat="bubble-icon"],#bubble-icon`, anche dentro `#zipchat-shadow-host`), ma non se la chat è già aperta (l'icona è un interruttore: la chiuderebbe). Se anche la copia fallisce si apre il riquadro con il messaggio già selezionato.
+- Onestà: il testo sotto il pulsante dice "Abbiamo aperto la chat con la tua richiesta già scritta: inviala. Se il campo è vuoto, incollala: l'abbiamo anche copiata."
+- Icona di Zipchat: fissa in basso a sinistra (left 20 px, bottom 80 px, 48 px). Sul telefono copre la casella di una risposta o il bordo dei pulsanti; la riga resta toccabile. Spostarla a destra si fa dalle impostazioni di Zipchat e vale per tutto il sito (decisione di Francesco, aperta).
+- Zipchat è agganciato anche alla barra di ricerca della home (blocco `ai_gen_block_ff365c3`): non va toccato.
+- **Misura dell'uso:** `Shopify.analytics.publish('clichair_hair_quiz',{step:'open'|'done'|'ask'})`. Finché non esiste un pixel personalizzato che ascolta l'evento, i dati non arrivano da nessuna parte.
 
-## 7. Paragrafo HAIR QUIZ BRIEF nel core prompt di clichAIr
+## 7. Paragrafo HAIR QUIZ BRIEF nel prompt di clichAIr
 
-Il core prompt di clichAIr (nel pannello Zipchat) è al limite di circa 10.000 caratteri (9.976 con questo paragrafo). Francesco ha adottato questo paragrafo; il resto del prompt non è stato toccato. Modificarlo solo su richiesta, mostrando il testo prima e dopo.
+Sta nelle Additional Instructions (regola 475 del pannello Zipchat, v4.4.12, 9.988 caratteri su 10.000). Fonte del testo attuale: `claude/2611272330_clichair-additional-instructions-v4-4-12.txt` e `claude/clichair-zipchat-stato-attuale.md`. Non si tocca senza l'ok esplicito di Francesco, mostrando prima e dopo.
 
-```
-## HAIR QUIZ BRIEF
-A message headed "MY HAIR PROFILE" (any language) comes from the site
-quiz: the diagnosis is done, ask nothing. Answer its numbered requests
-in order, all of them. ROUTINE SIZE is the customer's choice: honour
-it exactly, it overrides the minimum routine and the two-options
-rule. Cover every problem listed, scalp answer first: sensitive or
-itchy is not dandruff or oily, use the soothing line. Check the INCI
-on each product page before naming it; say whether it meets each
-PREFERENCE, flag any that does not. Actives they asked for are not a
-lecture. Close: add to cart.
-```
+Contenuto in breve: un messaggio con l'intestazione "MY HAIR PROFILE" (in qualsiasi lingua) viene dal sito, la diagnosi è fatta, non fare domande; rispondere alle richieste numerate; rispettare esattamente l'ampiezza della routine; coprire ogni problema partendo dalla cute (sensibile o che prude non è forfora né grassa: linea lenitiva); controllare l'INCI sulla scheda prima di nominare un prodotto; chiudere con l'aggiunta al carrello.
 
-Nota: la v5 del quiz non invia più una sezione PREFERENCE; la frase è innocua ma, se serve spazio nel prompt, è la prima da togliere. Il riconoscimento si basa sull'intestazione "MY HAIR PROFILE" "in qualsiasi lingua": clichAIr la riconosce anche come "IL MIO PROFILO CAPELLI", "MEIN HAARPROFIL", "MON PROFIL CAPILLAIRE".
+Proposta non approvata: togliere la frase sulle PREFERENCE (il blocco non le invia più dalla v5), circa 100 caratteri liberi.
 
-Motivo del paragrafo: in un test clichAIr aveva consigliato Clear Tonic (per cute grassa/forfora) a una cute sensibile, invece di Gentle Relief Treatment.
+Motivo del paragrafo: in un test clichAIr aveva consigliato Clear Tonic (cute grassa/forfora) a una cute sensibile, invece di Gentle Relief Treatment.
 
-## 8. Design approvato (v5)
+## 8. Design approvato (v7, 28.11.2026)
 
-- Contenitore centrale largo 720 px; tutte le domande usano la stessa griglia.
-- Colonne: 2 per 4, 8 o 10 opzioni; 3 per 3 o 6 opzioni; 1 colonna su mobile (sotto 640 px). Stessa altezza per tutte le opzioni della domanda, testi allineati a sinistra, altezza minima 56 px.
-- Spazi 12 px, raggio 14 px, pulsante "Avanti" sempre nella stessa posizione (bordo destro costante).
-- Vetro leggero come la barra di ricerca: sfumatura chiara, riflesso interno in alto, blur 6 px (senza blur resta la sfumatura). Selezione: bordo scuro + leggera tinta rossa, pallino o spunta rossa con piccola animazione.
-- Barra di avanzamento con breve transizione. Pressione su mobile: leggera riduzione (scale .985).
-- Accessibilità: focus visibile da tastiera (contorno rosso), `aria-pressed` sulle opzioni, focus che resta sull'opzione premuta, titolo della domanda focalizzato al cambio, `prefers-reduced-motion` rispettato.
-- Schermata finale: i due pulsanti affiancati e di pari larghezza su desktop, uno sotto l'altro a tutta larghezza su mobile.
-- "Ricomincia" chiede conferma se ci sono risposte ("Vuoi ricominciare? Le risposte date finora verranno cancellate.", con "Annulla" e "Sì, ricomincia"; il focus va su Annulla).
-- Titolo: da chiuso a metà quiz mostra "Riprendi il tuo Hair Quiz / Domanda 3 di 7"; da aperto sempre "Hair Quiz" + sottotitolo.
+Allineato ai valori misurati sulla homepage reale: pulsante PRO dell'hero (raggio 10 px, #a20000, 12 px/700, spaziatura .05em, maiuscolo, ombra `rgba(162,0,0,.35) 0 6px 18px`), schede recensioni (bianche, raggio 14 px, bordo 1 px), contenuto di pagina da x=40 a x=984 su 1024 px, font Inter.
 
-## 9. Test (ambiente locale)
+- Radice `.cq2` = pannello grigio chiaro (`--cq-pn`: inchiostro al 5% sullo sfondo), raggio 14 px, padding 0 24 px (telefono 0 16 px). `.group-block:has(.cq2){padding-inline:0!important}` lo allinea al contenuto della pagina (stessi bordi dei pilastri).
+- Intestazione senza linee; da aperto una linea sottile sotto. Pulsante "INIZIA" bordato rosso su bianco con leggera pulsazione.
+- Risposte in schede bianche piene (tolto il vetro con blur), selezione con bordo scuro, tinta rossa leggera e spunta rossa.
+- Pulsanti: raggio 10 px, 700, .78rem, spaziatura .05em, altezza minima 46 px. "AVANTI" rosso pieno con ombra; disabilitato = grigio pieno.
+- Titoli delle domande in maiuscolo, `clamp(1.2rem,2.2vw,1.5rem)`.
+- Telefono: una colonna; "AVANTI" resta fisso a 12 px dal fondo (`position:sticky`, `.cq2-nav{display:contents}`, `overflow:clip`), con un anello del colore del pannello.
+- Accessibilità: focus visibile solo da tastiera, `aria-pressed`, semantica radio sulle domande a una risposta, `prefers-reduced-motion` rispettato, "Ricomincia" con conferma.
 
-Il negozio, Zipchat e il web esterno non sono raggiungibili dall'ambiente di lavoro: si testa con pagine simulate e Playwright (Chromium già installato).
+## 9. Test
 
-Script nella skill `clichair-hair-quiz` (cartella `scripts/`): `make_pages.py` crea le pagine di prova (IT/EN/DE/FR, sfondo scuro, senza chat) dal file compresso; `t.js` esegue il giro completo. Controlli:
-
-- tutte le 7 domande in IT/FR/EN desktop e IT/DE mobile 390 px; colonne, larghezze e altezze uguali, nessuno scroll orizzontale;
-- riga "esattamente 2 prodotti" nella richiesta; appunti = richiesta; icona chat cliccata; percorso passato al passo 3;
-- copia non riuscita, chat assente, Indietro, ripresa dopo ricarica, conferma Ricomincia (annulla e sì), tastiera, movimento ridotto, sfondo scuro;
-- nessun errore JavaScript; controllo visivo degli screenshot.
-
-Se si cambia solo la forma del codice, confrontare la richiesta generata con la versione precedente nelle 4 lingue (deve essere identica).
-
-Non testabile in locale: sito reale, chat nuova rispetto a chat già aperta, Safari su iPhone.
+- **Pagine simulate + Playwright** (Chromium preinstallato): `python3 make_pages7.py <file-compresso> <cartella>` (pagine IT/EN/DE/FR, sfondo bianco, finto `Shopify.analytics`, pagine `zc_<lingua>.html` con finto `window.Zipchat.open`, icona nella posizione reale), poi `node t6.js <cartella>`: deve finire con `ERRORS []`. Screenshot con `shots7.js`.
+- **Anteprima reale:** `https://clichair.ch/it?preview_theme_id=<id bozza>` nel browser integrato (funziona con la sessione di Francesco). `theme_screenshot` di Shopify ha mostrato una pagina vecchia: non usarlo per giudicare l'aspetto.
+- Scorrimento reale del tema: da 990 px in su scorre `.page-wrapper` (altezza 100dvh), sotto 990 px scorre la finestra; nessun antenato con overflow tra il blocco e lo scroller, quindi `position:sticky` funziona.
+- Verificato sul reale il 28.11.2026 (bozza .10 con v7): desktop 1024 px (blocco da x=40 a x=984, titoli in maiuscolo, nessun errore), telefono 375x812 (una colonna, nessuno scorrimento laterale, "Avanti" a 12 px dal fondo); con la v6: clic reale su "Chiedi a clichAIr" con chat aperta e richiesta scritta nel campo, niente inviato, eventi open/done/ask partiti.
+- Non verificabile da Claude: copia negli appunti in un browser normale, Safari su iPhone, risposte di clichAIr alla nuova richiesta. Nessun messaggio va inviato a clichAIr per conto di Francesco durante i test.
 
 ## 10. Consegna a Francesco
 
-- Codice lungo: consegnarlo come file (.txt) da aprire, selezionare tutto e copiare; non incollarlo in chat (34 KB compressi, rischio di perdere pezzi).
-- Istruzioni: tema bozza, blocco "Liquid Quiz", campo "Codice Liquid", sostituire tutto, Salva. La pubblicazione la fa lui.
-- Dopo che ha incollato: rileggere `templates/index.json` del tema e confrontare il `custom_liquid` con il file (identico a meno dell'a capo finale).
+- Codice come file `.txt` (mai incollato in chat).
+- Istruzioni: tema bozza > **Personalizza** (non "Modifica codice") > sezione QUIZ > blocco "Liquid Quiz" > campo "Codice Liquid" > sostituire tutto > Salva. La pubblicazione la fa lui.
+- Dopo che ha incollato: rileggere `templates/index.json` e confrontare il `custom_liquid` con il file; guardare l'anteprima reale su computer e telefono.
+- Prima di dire "puoi pubblicare": controllare nel registro (`claude/clichair-changelog.md`) se c'è un tema a tempo (Black Week, Rollouts) o una regola sulle pubblicazioni, e cosa mostra davvero il sito (`Shopify.theme.name` sulla pagina live).
 
 ## 11. Cronologia versioni
 
 | Versione | Commit | Dimensione | Note |
 |---|---|---|---|
-| v1-v2 | | circa 47 KB | avatar SVG e ciocca ingrandita che cambiavano con le risposte; poi semplificato |
-| v3 | 78f8273 | | pulsante "Inizia il quiz" al posto della freccia poco visibile; versione con solo bordo rosso scelta |
-| v4 | d1d0afc | 34.886 byte | copia + apertura Zipchat, richiesta senza prodotti, regola dei 2 prodotti; accettata dall'editor |
-| v5 | 2798d72 | 43.060 byte | rifinitura completa (percorso 3 passi, box "Come continuare", griglia, vetro, conferma); RIFIUTATA dall'editor |
-| v5 in 2 parti | b440c03 | 13,7 + 29,6 KB | scartata |
-| v5 blocco unico | 7f406c1 | 34.319 byte | stessa v5 compressa; incollata e pubblicata con Horizon 4.2.0.05 |
+| v1-v2 | | circa 47 KB | avatar SVG e ciocca che cambiavano con le risposte; poi semplificato |
+| v3 | 78f8273 | | pulsante "Inizia il quiz" bordato rosso |
+| v4 | d1d0afc | 34.886 byte | copia + apertura Zipchat, richiesta senza prodotti, regola dei 2 prodotti |
+| v5 | 2798d72 | 43.060 byte | rifinitura completa; RIFIUTATA dall'editor |
+| v5 blocco unico | 7f406c1 | 34.319 byte | pubblicata con Horizon 4.2.0.05 (26.09.2026); poi sezione nascosta da Francesco |
+| v6 | non in git (sostituita dalla v7 lo stesso giorno) | 34.501 byte | 28.11.2026: chat aperta con la richiesta già scritta (`Zipchat.open`), copia come ripiego; `natural` esclude solo il colore; massimo 2 obiettivi con segnale; avanzamento automatico domande 1-2; stato con scadenza 30 giorni; eventi di misura; `inert`; tedesco in "Sie"; "Avanti" fisso su telefono |
+| v7 | 419b67e | 34.392 byte | 28.11.2026: nome "Fatti guidare da clichAIr", titoli e pulsanti tutti in maiuscolo, grafica allineata alla homepage (pannello, schede bianche, pulsanti come l'hero), meno spazio vuoto. Sulla bozza .10 |
 
 ## 12. Errori già risolti
 
-- Titolo "Riprendi il tuo Hair Quiz" anche a quiz aperto: da aperto mostra sempre "Hair Quiz".
-- Passo attivo del percorso in grassetto andava a capo e disallineava gli altri: niente grassetto, allineamento in alto.
-- Riepilogo troppo attaccato al titolo: margine sopra i chip.
-- Conferma con role="alertdialog" (sbagliato, non è modale): role="group".
-- Conferma dentro la griglia di navigazione occupava una sola colonna: `grid-column:1/-1`.
-- Francese "de exactement": "avec exactement".
-- Upload del template via API non praticabile (template di circa 100-170 KB): modifiche del template sempre dall'editor, da Francesco.
-- Codice da 43 KB rifiutato dall'editor: compressione sotto 34 KB.
+- (v5) Titolo "Riprendi" anche a blocco aperto; passo attivo che andava a capo; conferma con ruolo sbagliato; francese "de exactement"; codice da 43 KB rifiutato.
+- (v6) Avanzamento automatico sull'ultima domanda senza modo di tornare indietro: l'ultima è manuale. Doppio tocco lento che rispondeva alla domanda successiva: semantica radio + blocco di 350 ms. Chat aperta ma copia fallita senza via d'uscita: si apre il riquadro del messaggio. Controlli nascosti raggiungibili con Tab: `inert`. `_step` non intero che mandava in errore: arrotondato e validato. Spazi francesi prima di : ? ! resi non separabili.
+- (v7) `build.js` in errore per una variabile CSS nuova (`pn`) non in mappa.
+- **Incidente del 28.11.2026:** il codice è stato incollato in "Modifica codice" dentro `sections/section.liquid` (file generico delle sezioni) invece che nel campo "Codice Liquid" del blocco; in `index.json` la sezione QUIZ aveva perso gruppo, blocco e impostazioni. Francesco ha risolto cancellando la bozza e duplicando di nuovo il live. Conseguenza: perso il lavoro non pubblicato della vecchia bozza (pagina Contattaci del 23.11.2026). Per il futuro: ripristinare i due file dalla copia del live invece di cancellare la bozza, e prima controllare nel registro cosa contiene la bozza.
+- Upload del template via API non praticabile: il template si modifica dall'editor.
 
 ## 13. Idee aperte (proposte, non approvate)
 
-1. Eventi analytics (quiz aperto, completato, "Copia e apri" cliccato).
-2. Chiedere a Zipchat un'API ufficiale per precompilare il messaggio.
-3. Test reale su iPhone Safari; eventualmente aprire la chat prima di copiare.
-4. Margine in basso su mobile se l'icona Zipchat copre i pulsanti.
-5. Invio del profilo per email (funzione nuova, strategica).
+1. Pixel personalizzato di Shopify che inoltra a GA4 i tre eventi (open, done, ask).
+2. Conferma scritta del supporto Zipchat su `Zipchat.open` e `prefillMessage`.
+3. Spostare l'icona di Zipchat a destra sul telefono (impostazioni Zipchat, tutto il sito).
+4. Pulizia del paragrafo HAIR QUIZ BRIEF (frase sulle PREFERENCE) e chiusura con la skill "Carrello pronto".
+5. Tabella di copertura completa (ogni risposta > prodotti acquistabili da un privato) e 10-12 profili di prova da leggere insieme (sezione 14).
+6. Scheda "bisogno > linea" nella Knowledge Base di clichAIr.
+7. Invio del profilo per email (funzione nuova, strategica).
+
+## 14. Le domande portano ai prodotti giusti? (analisi del 28.11.2026)
+
+Francesco ha chiesto se le domande indirizzano cliente e clichAIr verso prodotti chiaramente idonei. Risposta data: sì per indirizzare, non ancora misurato per garantire. Ha deciso: **"lasciamo per ora così"**.
+
+Collezioni per bisogno su Shopify al 28.11.2026 (tutto il catalogo, prodotti solo PRO compresi; la visibilità ai privati non è stata verificata):
+
+| Risposta | Collezioni | Prodotti |
+|---|---|---|
+| Forfora | cliCHair Dandruff (Inej Dandruff 2) | 5 |
+| Cute grassa | cliCHair Oily Scalp | 3 |
+| Cute sensibile | cliCHair Sensitive (Nika Gentle Relief) | 2 |
+| Capelli che si diradano | cliCHair Hair Loss (Inej Loss Control 2, Nika New Density 2) | 4 |
+| Niente riflessi gialli | cliCHair Blonde Care (No Glow Yellow 6, Frozen Blonde 6) | 14 |
+| Colore che dura | cliCHair Color Care | 8 |
+| Ricci definiti | cliCHair Curling (Edelstein Curly Up 7) | 11 |
+| Volume | cliCHair Volume | 13 |
+| Anticrespo e liscio | cliCHair Straightening | 25 |
+| Riparare, idratare | Edelstein Reconstructive 7, Pure Verve 5, K-perfection 7, Fairy Silk 11, Inej Dry 3 | - |
+
+Punti deboli noti: copertura sottile su cute sensibile e grassa; nessuna collezione per "cute secca"; più problemi con routine da 2 prodotti; regola del prompt "una gamma o un marchio" contro routine che mescolano marchi; su forfora e diradamento si resta nel cosmetico (nessuna promessa di risultato, UWG).
